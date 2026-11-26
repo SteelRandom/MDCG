@@ -8,25 +8,25 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
             /* Paleta de Enfoque (Rojo/Naranja) */
             --bg-focus: #0a0505;
             --accent-focus: #ff3366;
-            --accent-glow-focus: rgba(255, 51, 102, 0.4);
+            --accent-glow-focus: rgba(255, 51, 102, 0.3);
             --gradient-focus: linear-gradient(135deg, #ff3366, #ff8c00);
 
             /* Paleta de Descanso (Cian/Azul) */
             --bg-break: #050a0f;
             --accent-break: #00e5ff;
-            --accent-glow-break: rgba(0, 229, 255, 0.4);
+            --accent-glow-break: rgba(0, 229, 255, 0.3);
             --gradient-break: linear-gradient(135deg, #00e5ff, #0055ff);
 
             --text-main: #ffffff;
             --text-dim: #888890;
-            --surface: rgba(20, 20, 25, 0.6);
+            --surface: rgba(20, 20, 25, 0.65);
             --border: rgba(255, 255, 255, 0.08);
             
             --font-body: 'Inter', sans-serif;
@@ -45,7 +45,7 @@
             background-color: var(--bg-focus);
             color: var(--text-main);
             font-family: var(--font-body);
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -59,47 +59,47 @@
             top: 0; left: 0; width: 100vw; height: 100vh;
             z-index: -1;
             overflow: hidden;
-            filter: blur(80px);
-            opacity: 0.6;
+            filter: blur(90px);
+            opacity: 0.5;
             transition: opacity 0.8s ease;
         }
 
         .blob {
             position: absolute;
             border-radius: 50%;
-            animation: float 20s infinite ease-in-out alternate;
+            animation: float 25s infinite ease-in-out alternate;
         }
 
         .blob-1 {
-            width: 40vw; height: 40vw;
+            width: 45vw; height: 45vw;
             background: var(--accent-focus);
-            top: -10%; left: -10%;
+            top: -15%; left: -10%;
             animation-delay: 0s;
         }
 
         .blob-2 {
-            width: 30vw; height: 30vw;
+            width: 35vw; height: 35vw;
             background: #ff8c00;
-            bottom: -10%; right: -10%;
-            animation-delay: -5s;
+            bottom: -15%; right: -10%;
+            animation-delay: -7s;
         }
 
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(50px, 50px) scale(1.1); }
+            100% { transform: translate(60px, 60px) scale(1.1); }
         }
 
         /* Contenedor Principal */
         .app-container {
             background: var(--surface);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
             border: 1px solid var(--border);
             border-radius: 40px;
-            padding: 40px;
+            padding: 40px 30px;
             width: 100%;
-            max-width: 480px;
-            box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+            max-width: 440px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -107,18 +107,41 @@
             transition: border-color 0.8s ease;
         }
 
-        /* Modo Descanso (Cambio de variables vía JS en el body) */
+        /* Botón de Idioma */
+        .lang-switch {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-family: var(--font-heading);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .lang-switch:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-main);
+        }
+
+        /* Modo Descanso */
         body.break-mode { background-color: var(--bg-break); }
         body.break-mode .blob-1 { background: var(--accent-break); }
         body.break-mode .blob-2 { background: #0055ff; }
-        body.break-mode .app-container { border-color: rgba(0, 229, 255, 0.2); }
+        body.break-mode .app-container { border-color: rgba(0, 229, 255, 0.15); }
 
         /* Selector de Modos */
         .mode-selector {
             display: flex;
-            background: rgba(0,0,0,0.3);
+            background: rgba(0,0,0,0.4);
             border-radius: 50px;
-            padding: 5px;
+            padding: 6px;
             margin-bottom: 40px;
             border: 1px solid var(--border);
             width: 100%;
@@ -137,6 +160,7 @@
             border-radius: 40px;
             transition: all 0.3s ease;
             z-index: 1;
+            cursor: pointer;
         }
 
         .mode-btn.active {
@@ -146,28 +170,29 @@
         /* Indicador deslizante */
         .mode-indicator {
             position: absolute;
-            top: 5px; left: 5px;
-            height: calc(100% - 10px);
-            width: calc(33.333% - 3.33px);
+            top: 6px; left: 6px;
+            height: calc(100% - 12px);
+            width: calc(33.333% - 4px);
             background: var(--gradient-focus);
             border-radius: 40px;
             transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-            box-shadow: 0 5px 15px var(--accent-glow-focus);
+            box-shadow: 0 4px 15px var(--accent-glow-focus);
             z-index: 0;
-            opacity: 0.8;
+            opacity: 0.9;
         }
 
         body.break-mode .mode-indicator {
             background: var(--gradient-break);
-            box-shadow: 0 5px 15px var(--accent-glow-break);
+            box-shadow: 0 4px 15px var(--accent-glow-break);
         }
 
-        /* Temporizador Circular */
+        /* Temporizador Circular (CORREGIDO) */
         .timer-wrapper {
             position: relative;
             width: 280px;
             height: 280px;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             margin-bottom: 40px;
@@ -182,7 +207,7 @@
 
         .timer-track {
             fill: none;
-            stroke: rgba(255,255,255,0.05);
+            stroke: rgba(255,255,255,0.04);
             stroke-width: 6;
         }
 
@@ -207,18 +232,19 @@
 
         @keyframes breathe {
             0%, 100% { transform: rotate(-90deg) scale(1); opacity: 1; }
-            50% { transform: rotate(-90deg) scale(1.02); opacity: 0.8; }
+            50% { transform: rotate(-90deg) scale(1.03); opacity: 0.8; }
         }
 
         .time-display {
             font-family: var(--font-heading);
-            font-size: 80px;
+            font-size: 84px;
             font-weight: 700;
             line-height: 1;
             font-variant-numeric: tabular-nums;
             text-shadow: 0 0 30px var(--accent-glow-focus);
             transition: text-shadow 0.8s ease;
             z-index: 1;
+            margin-bottom: 5px;
         }
 
         body.break-mode .time-display {
@@ -227,12 +253,11 @@
 
         .status-text {
             font-family: var(--font-heading);
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            letter-spacing: 4px;
+            letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--accent-focus);
-            margin-top: 10px;
             transition: color 0.8s ease;
             z-index: 1;
         }
@@ -246,7 +271,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 20px;
+            gap: 15px;
             width: 100%;
             margin-bottom: 40px;
         }
@@ -255,8 +280,8 @@
             background: transparent;
             border: 1px solid var(--border);
             color: var(--text-dim);
-            width: 60px;
-            height: 60px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
@@ -282,23 +307,23 @@
             background: var(--gradient-focus);
             color: #fff;
             border: none;
-            padding: 0 40px;
-            height: 60px;
+            padding: 0 30px;
+            height: 56px;
             border-radius: 50px;
             font-family: var(--font-heading);
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 700;
             letter-spacing: 1px;
             cursor: pointer;
-            box-shadow: 0 10px 30px var(--accent-glow-focus);
+            box-shadow: 0 10px 25px var(--accent-glow-focus);
             transition: all 0.3s ease;
             flex-grow: 1;
-            max-width: 200px;
+            max-width: 180px;
         }
 
         .btn-main:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 40px var(--accent-glow-focus);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px var(--accent-glow-focus);
             filter: brightness(1.1);
         }
 
@@ -308,7 +333,7 @@
 
         body.break-mode .btn-main {
             background: var(--gradient-break);
-            box-shadow: 0 10px 30px var(--accent-glow-break);
+            box-shadow: 0 10px 25px var(--accent-glow-break);
         }
 
         /* Footer / Estadísticas */
@@ -335,17 +360,17 @@
 
         .stat-value {
             font-family: var(--font-heading);
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             color: var(--text-main);
         }
 
-        /* Mini Gráfico de Barras (CSS puro) */
+        /* Mini Gráfico de Barras */
         .chart-container {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            height: 40px;
+            height: 30px;
             width: 100%;
             margin-top: 15px;
             padding: 0 10px;
@@ -368,22 +393,13 @@
             background: var(--accent-break);
         }
 
-        /* Tooltip del atajo */
-        .shortcut-hint {
-            position: absolute;
-            bottom: -30px;
-            font-size: 11px;
-            color: var(--text-dim);
-            opacity: 0.5;
-        }
-
         /* Responsive */
         @media (max-width: 500px) {
             .app-container { padding: 30px 20px; border-radius: 30px; width: 95%; }
-            .timer-wrapper { width: 240px; height: 240px; }
-            .time-display { font-size: 60px; }
-            .timer-progress { stroke-dasharray: 691; } /* 2 * PI * 110 */
-            .btn-main { padding: 0 20px; font-size: 16px; }
+            .timer-wrapper { width: 250px; height: 250px; }
+            .time-display { font-size: 68px; }
+            .timer-progress, .timer-track { stroke-dasharray: 722; } /* 2 * PI * 115 */
+            .btn-main { padding: 0 20px; font-size: 15px; }
         }
     </style>
 </head>
@@ -398,12 +414,15 @@
     <!-- Contenedor Principal -->
     <div class="app-container">
         
+        <!-- Selector de Idioma -->
+        <button class="lang-switch" id="langSwitch" onclick="toggleLang()">EN</button>
+
         <!-- Selector de Modos -->
         <div class="mode-selector">
             <div class="mode-indicator" id="modeIndicator"></div>
-            <button class="mode-btn active" onclick="setMode('focus')">Enfoque</button>
-            <button class="mode-btn" onclick="setMode('short')">Pausa</button>
-            <button class="mode-btn" onclick="setMode('long')">Larga</button>
+            <button class="mode-btn active" id="btn-focus" onclick="setMode('focus')">Enfoque</button>
+            <button class="mode-btn" id="btn-short" onclick="setMode('short')">Pausa</button>
+            <button class="mode-btn" id="btn-long" onclick="setMode('long')">Larga</button>
         </div>
 
         <!-- Temporizador -->
@@ -419,9 +438,7 @@
                         <stop offset="100%" stop-color="#0055ff" />
                     </linearGradient>
                 </defs>
-                <!-- Círculo de fondo -->
                 <circle class="timer-track" cx="140" cy="140" r="130"></circle>
-                <!-- Círculo de progreso -->
                 <circle class="timer-progress" id="timerProgress" cx="140" cy="140" r="130"></circle>
             </svg>
             <div class="time-display" id="timeDisplay">25:00</div>
@@ -438,29 +455,41 @@
         <!-- Estadísticas -->
         <div class="stats-footer">
             <div class="stat-item">
-                <div class="stat-label">Sesiones Hoy</div>
+                <div class="stat-label" id="label-sessions">Sesiones Hoy</div>
                 <div class="stat-value" id="sessionsCount">0</div>
             </div>
             <div class="stat-item" style="flex: 2; padding: 0 20px;">
-                <div class="stat-label">Enfoque Total</div>
+                <div class="stat-label" id="label-total">Enfoque Total</div>
                 <div class="stat-value" id="totalFocus">0m</div>
-                <!-- Mini Gráfico -->
-                <div class="chart-container" id="chartContainer">
-                    <!-- Las barras se generan con JS -->
-                </div>
+                <div class="chart-container" id="chartContainer"></div>
             </div>
         </div>
-        
-        <div class="shortcut-hint">Atajos: [Espacio] Iniciar/Pausar | [R] Reiniciar</div>
 
     </div>
 
     <script>
-        /* --- Configuración --- */
+        /* --- Configuración e i18n (Idiomas) --- */
+        let currentLang = localStorage.getItem('df_lang') || 'es';
+
+        const translations = {
+            es: {
+                focus: 'Enfoque', short: 'Pausa', long: 'Larga',
+                working: 'Trabajando', resting: 'Descansando', recharging: 'Recargando',
+                start: 'Iniciar', pause: 'Pausar', resume: 'Reanudar',
+                sessions: 'Sesiones Hoy', total: 'Enfoque Total', minutes: 'm'
+            },
+            en: {
+                focus: 'Focus', short: 'Short', long: 'Long',
+                working: 'Working', resting: 'Resting', recharging: 'Recharging',
+                start: 'Start', pause: 'Pause', resume: 'Resume',
+                sessions: 'Sessions Today', total: 'Total Focus', minutes: 'm'
+            }
+        };
+
         const config = {
-            focus: { time: 25 * 60, label: 'Enfoque', color: 'focus' },
-            short: { time: 5 * 60, label: 'Pausa Corta', color: 'break' },
-            long: { time: 15 * 60, label: 'Pausa Larga', color: 'break' }
+            focus: { time: 25 * 60 },
+            short: { time: 5 * 60 },
+            long: { time: 15 * 60 }
         };
 
         let currentMode = 'focus';
@@ -485,17 +514,54 @@
         const sessionsCount = document.getElementById('sessionsCount');
         const totalFocus = document.getElementById('totalFocus');
         const chartContainer = document.getElementById('chartContainer');
+        const langSwitch = document.getElementById('langSwitch');
         const modeBtns = document.querySelectorAll('.mode-btn');
 
-        // Círculo Circunferencia: 2 * PI * r (r=130 -> 816.81)
-        const CIRCUMFERENCE = 816.81;
+        const CIRCUMFERENCE = 816.81; // 2 * PI * 130
 
         /* --- Persistencia de Datos --- */
         let stats = JSON.parse(localStorage.getItem('deepFocus1000')) || {
             sessions: 0,
             focusMinutes: 0,
-            history: [0,0,0,0,0,0,0] // Últimos 7 días
+            history: [0,0,0,0,0,0,0]
         };
+
+        /* --- Funciones de Idioma --- */
+        function applyLanguage() {
+            const t = translations[currentLang];
+            
+            // Botones de modo
+            document.getElementById('btn-focus').textContent = t.focus;
+            document.getElementById('btn-short').textContent = t.short;
+            document.getElementById('btn-long').textContent = t.long;
+            
+            // Botón de inicio
+            if (!isRunning) {
+                startBtn.textContent = timeLeft === config[currentMode].time ? t.start : t.resume;
+            } else {
+                startBtn.textContent = t.pause;
+            }
+            
+            // Estado
+            if (currentMode === 'focus') statusText.textContent = t.working;
+            else if (currentMode === 'short') statusText.textContent = t.resting;
+            else statusText.textContent = t.recharging;
+
+            // Footer
+            document.getElementById('label-sessions').textContent = t.sessions;
+            document.getElementById('label-total').textContent = t.total;
+            
+            // Botón de cambio (muestra el idioma al que puedes cambiar)
+            langSwitch.textContent = currentLang === 'es' ? 'EN' : 'ES';
+            
+            updateStatsUI();
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'es' ? 'en' : 'es';
+            localStorage.setItem('df_lang', currentLang);
+            applyLanguage();
+        }
 
         /* --- Lógica del Temporizador --- */
         function updateDisplay() {
@@ -504,7 +570,6 @@
             timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
             document.title = `${timeDisplay.textContent} | Deep Focus`;
 
-            // Actualizar anillo de progreso
             const totalTime = config[currentMode].time;
             const progress = timeLeft / totalTime;
             timerProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
@@ -515,43 +580,38 @@
             timeLeft = config[mode].time;
             isRunning = false;
             clearInterval(timerInterval);
-            startBtn.textContent = 'Iniciar';
             timerWrapper.classList.remove('running');
             updateDisplay();
+            applyLanguage(); // Actualiza textos
 
-            // Actualizar UI de Modos
+            // UI de Modos
             modeBtns.forEach(btn => btn.classList.remove('active'));
             if (mode === 'focus') {
                 modeBtns[0].classList.add('active');
                 modeIndicator.style.transform = `translateX(0%)`;
                 document.body.classList.remove('break-mode');
-                statusText.textContent = 'Trabajando';
             } else if (mode === 'short') {
                 modeBtns[1].classList.add('active');
                 modeIndicator.style.transform = `translateX(100%)`;
                 document.body.classList.add('break-mode');
-                statusText.textContent = 'Descansando';
             } else {
                 modeBtns[2].classList.add('active');
                 modeIndicator.style.transform = `translateX(200%)`;
                 document.body.classList.add('break-mode');
-                statusText.textContent = 'Recargando';
             }
         }
 
         function toggleTimer() {
+            const t = translations[currentLang];
             if (isRunning) {
-                // Pausar
                 clearInterval(timerInterval);
-                startBtn.textContent = 'Reanudar';
+                startBtn.textContent = t.resume;
                 timerWrapper.classList.remove('running');
                 stopNoise();
             } else {
-                // Iniciar
                 if (timeLeft === 0) resetTimer();
-                
                 isRunning = true;
-                startBtn.textContent = 'Pausar';
+                startBtn.textContent = t.pause;
                 timerWrapper.classList.add('running');
                 if (soundEnabled) playNoise();
 
@@ -562,22 +622,19 @@
                     if (timeLeft <= 0) {
                         clearInterval(timerInterval);
                         isRunning = false;
-                        startBtn.textContent = 'Iniciar';
                         timerWrapper.classList.remove('running');
                         stopNoise();
                         playAlarm();
                         
                         if (currentMode === 'focus') {
-                            // Guardar estadísticas
                             stats.sessions++;
                             stats.focusMinutes += 25;
-                            // Lógica simple para el gráfico (hoy suma 1)
                             stats.history[6] += 1; 
                             localStorage.setItem('deepFocus1000', JSON.stringify(stats));
                             updateStatsUI();
-                            setMode('short'); // Ir a descanso
+                            setMode('short');
                         } else {
-                            setMode('focus'); // Volver a trabajar
+                            setMode('focus');
                         }
                     }
                 }, 1000);
@@ -585,9 +642,10 @@
         }
 
         function resetTimer() {
+            const t = translations[currentLang];
             clearInterval(timerInterval);
             isRunning = false;
-            startBtn.textContent = 'Iniciar';
+            startBtn.textContent = t.start;
             timerWrapper.classList.remove('running');
             timeLeft = config[currentMode].time;
             updateDisplay();
@@ -601,24 +659,19 @@
             const gain = audioCtx.createGain();
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            
-            // Sonido de campana
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
-            osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5); // A4
-            
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5);
             gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
-            
             osc.start();
             osc.stop(audioCtx.currentTime + 1);
         }
 
         function playNoise() {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (noiseNode) return; // Ya está sonando
+            if (noiseNode) return;
 
-            // Crear buffer de ruido marrón (más agradable que el blanco)
             const bufferSize = audioCtx.sampleRate * 2; 
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -628,25 +681,23 @@
                 const white = Math.random() * 2 - 1;
                 data[i] = (lastOut + (0.02 * white)) / 1.02;
                 lastOut = data[i];
-                data[i] *= 3.5; // Compensar la atenuación
+                data[i] *= 3.5;
             }
 
             noiseNode = audioCtx.createBufferSource();
             noiseNode.buffer = buffer;
             noiseNode.loop = true;
 
-            // Filtro paso bajo para que sea más suave
             const filter = audioCtx.createBiquadFilter();
             filter.type = 'lowpass';
             filter.frequency.value = 400;
 
             gainNode = audioCtx.createGain();
-            gainNode.gain.value = 0.1; // Volumen bajo
+            gainNode.gain.value = 0.1;
 
             noiseNode.connect(filter);
             filter.connect(gainNode);
             gainNode.connect(audioCtx.destination);
-            
             noiseNode.start();
         }
 
@@ -669,33 +720,26 @@
 
         /* --- UI de Estadísticas --- */
         function updateStatsUI() {
+            const t = translations[currentLang];
             sessionsCount.textContent = stats.sessions;
-            totalFocus.textContent = `${stats.focusMinutes}m`;
+            totalFocus.textContent = `${stats.focusMinutes}${t.minutes}`;
 
-            // Renderizar mini gráfico
             chartContainer.innerHTML = '';
-            const maxVal = Math.max(...stats.history, 1); // Evitar división por cero
+            const maxVal = Math.max(...stats.history, 1);
             
             stats.history.forEach((val, index) => {
                 const bar = document.createElement('div');
                 bar.className = 'chart-bar';
                 const heightPercent = (val / maxVal) * 100;
-                bar.style.height = `${Math.max(heightPercent, 5)}%`; // Altura mínima del 5%
-                
-                // Tooltip nativo
-                bar.title = `${val} sesiones`;
-                
-                // Si es hoy, resaltar
+                bar.style.height = `${Math.max(heightPercent, 5)}%`;
                 if (index === 6) bar.style.opacity = '1';
-                
                 chartContainer.appendChild(bar);
             });
         }
 
         /* --- Atajos de Teclado --- */
         document.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT') return; // Ignorar si escribe en input
-            
+            if (e.target.tagName === 'INPUT') return;
             if (e.code === 'Space') {
                 e.preventDefault();
                 toggleTimer();
@@ -705,9 +749,8 @@
         });
 
         /* --- Inicialización --- */
+        applyLanguage();
         updateDisplay();
-        updateStatsUI();
-        // Ajustar el stroke inicial del anillo
         timerProgress.style.strokeDasharray = CIRCUMFERENCE;
 
     </script>
