@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDCG | Digital Architect</title>
+    <meta name="description" content="Portafolio personal de MDCG. Desarrollo de herramientas digitales, experimentos web y soluciones enfocadas en la productividad y el diseño.">
+    
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Variables y Reset */
+        :root {
+            --bg: #030305;
+            --surface: rgba(20, 20, 25, 0.4);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-dim: #888890;
+            --accent-cyan: #00f0ff;
+            --accent-purple: #7000ff;
+            --accent-pink: #ff0055;
+            --gradient: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+            --font-body: 'Inter', sans-serif;
+            --font-heading: 'Space Grotesk', sans-serif;
+            --cursor-size: 20px;
+            --cursor-ring-size: 40px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Ocultamos el cursor por defecto para usar el custom */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Cursor Personalizado --- */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-cyan);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .cursor-ring {
+            width: var(--cursor-ring-size);
+            height: var(--cursor-ring-size);
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+            transition-timing-function: ease-out;
+        }
+
+        /* Estados del cursor en hover */
+        .cursor-dot.hovered {
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent-pink);
+        }
+        .cursor-ring.hovered {
+            width: 60px;
+            height: 60px;
+            border-color: rgba(255, 0, 85, 0.3);
+            background-color: rgba(255, 0, 85, 0.05);
+        }
+
+        /* --- Fondo Canvas de Partículas --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* --- Navegación --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(3, 3, 5, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 100;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.4s ease;
+        }
+
+        nav.scrolled {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        .logo span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            position: relative;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--gradient);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Menú Hamburguesa */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        .menu-toggle span {
+            width: 28px;
+            height: 2px;
+            background: var(--text-main);
+            transition: all 0.3s ease;
+        }
+
+        /* --- Secciones Generales --- */
+        section {
+            min-height: 100vh;
+            padding: 150px 20px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* --- Hero Section --- */
+        #home {
+            text-align: center;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: rgba(0, 240, 255, 0.05);
+            color: var(--accent-cyan);
+            font-family: var(--font-heading);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            animation: fadeInDown 1s ease, pulseGlow 3s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.1); }
+            100% { box-shadow: 0 0 30px rgba(0, 240, 255, 0.4); }
+        }
+
+        h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(3.5rem, 10vw, 7rem);
+            line-height: 1.1;
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: -2px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .gradient-text {
+            background: var(--gradient);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientMove 5s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .hero-desc {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-dim);
+            max-width: 650px;
+            margin: 0 auto 50px;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            animation: fadeInUp 1s ease 0.6s both;
+            flex-wrap: wrap;
+        }
+
+        /* Botones Magnéticos */
+        .btn {
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            will-change: transform;
+        }
+
+        .btn-primary {
+            background: var(--text-main);
+            color: var(--bg);
+            border: none;
+            z-index: 1;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            z-index: -1;
+            transition: opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+
+        .btn-primary:hover {
+            color: var(--text-main);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+        }
+
+        /* --- Sobre Mí --- */
+        #about {
+            align-items: flex-start;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 60px;
+            position: relative;
+            display: inline-block;
+            letter-spacing: -1px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--gradient);
+            border-radius: 2px;
+            box-shadow: 0 0 15px var(--accent-purple);
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            width: 100%;
+        }
+
+        .about-text p {
+            color: var(--text-dim);
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .about-text strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .skill-tag {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-family: var(--font-heading);
+            font-size: 14px;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-tag:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--accent-cyan);
+            transform: translateY(-3px);
+            color: var(--accent-cyan);
+            box-shadow: 0 5px 15px rgba(0, 240, 255, 0.2);
+        }
+
+        /* --- Proyectos (Efecto 3D Tilt) --- */
+        #projects {
+            align-items: flex-start;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            width: 100%;
+            perspective: 1000px; /* Para el efecto 3D */
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transform-style: preserve-3d;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+            overflow: hidden;
+        }
+
+        /* Efecto de luz interna que sigue al ratón */
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: var(--y, 50%);
+            left: var(--x, 50%);
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+        }
+
+        .project-card:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 240, 255, 0.1);
+        }
+
+        .project-content {
+            position: relative;
+            z-index: 1;
+            transform: translateZ(50px); /* Eleva el contenido en 3D */
+        }
+
+        .project-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            color: var(--accent-cyan);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .project-title {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .project-desc {
+            color: var(--text-dim);
+            font-size: 1rem;
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+
+        .project-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: var(--font-heading);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            transition: gap 0.3s ease, color 0.3s ease;
+        }
+
+        .project-link:hover {
+            gap: 15px;
+            color: var(--accent-cyan);
+        }
+
+        /* --- Contacto --- */
+        #contact {
+            text-align: center;
+            align-items: center;
+        }
+
+        .contact-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 60px 40px;
+            border-radius: 30px;
+            max-width: 700px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-box::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gradient);
+            box-shadow: 0 0 20px var(--accent-purple);
+        }
+
+        .email-link {
+            display: inline-block;
+            font-family: var(--font-heading);
+            font-size: clamp(1.2rem, 4vw, 2.2rem);
+            color: var(--text-main);
+            text-decoration: none;
+            margin: 30px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            word-break: break-all;
+            position: relative;
+            z-index: 1;
+        }
+
+        .email-link:hover {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        .privacy-note {
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 30px;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            position: relative;
+            background: var(--bg);
+        }
+
+        /* --- Animaciones --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 900px) {
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            * { cursor: auto; } /* Restaurar cursor normal en móviles */
+            .cursor-dot, .cursor-ring { display: none; }
+
+            nav { padding: 15px 20px; }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 100%;
+                height: 100vh;
+                background: rgba(3, 3, 5, 0.95);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                z-index: 99;
+            }
+
+            .nav-links.active { right: 0; }
+            .nav-links a { font-size: 24px; }
+
+            .menu-toggle { display: flex; }
+
+            .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+            .menu-toggle.active span:nth-child(2) { opacity: 0; }
+            .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
+
+            .projects-grid { grid-template-columns: 1fr; }
+            .contact-box { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cursor Personalizado -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Fondo de Partículas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navegación -->
+    <nav id="navbar">
+        <a href="#" class="logo" data-cursor="hover">MDCG<span>.</span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="#home" data-cursor="hover" onclick="closeMenu()">Inicio</a>
+            <a href="#about" data-cursor="hover" onclick="closeMenu()">Sobre mí</a>
+            <a href="#projects" data-cursor="hover" onclick="closeMenu()">Proyectos</a>
+            <a href="#contact" data-cursor="hover" onclick="closeMenu()">Contacto</a>
+        </div>
+        <div class="menu-toggle" id="menuToggle" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home">
+        <div class="hero-tag">Digital Architect</div>
+        <h1>Construyendo la web,<br><span class="gradient-text">un proyecto a la vez.</span></h1>
+        <p class="hero-desc">Portafolio personal de MDCG. Explorando la intersección entre el código, el diseño y la productividad. Creando herramientas útiles y visualmente impecables.</p>
+        <div class="btn-group">
+            <a href="#projects" class="btn btn-primary magnetic" data-cursor="hover">Ver Proyectos</a>
+            <a href="#contact" class="btn btn-secondary magnetic" data-cursor="hover">Contactar</a>
+        </div>
+    </section>
+
+    <!-- Sobre Mí -->
+    <section id="about">
+        <h2 class="section-title reveal">Sobre mí</h2>
+        <div class="about-content reveal">
+            <div class="about-text">
+                <p>Soy un creador digital enfocado en el desarrollo de herramientas que resuelven problemas reales. Mi filosofía es simple: la tecnología debe ser útil, accesible y estéticamente agradable.</p>
+                <p>Bajo el alias <strong>MDCG</strong>, diseño y programo soluciones enfocadas en la productividad y la experiencia de usuario. Este sitio es mi laboratorio personal, donde experimento con nuevas tecnologías y comparto lo que construyo.</p>
+                <p>Creo firmemente en el minimalismo, el rendimiento y la privacidad en la red.</p>
+            </div>
+            <div>
+                <h3 style="font-family: var(--font-heading); margin-bottom: 15px; color: var(--text-main); font-size: 1.2rem; letter-spacing: 1px;">Stack & Herramientas</h3>
+                <div class="skills-container">
+                    <span class="skill-tag" data-cursor="hover">HTML5</span>
+                    <span class="skill-tag" data-cursor="hover">CSS3</span>
+                    <span class="skill-tag" data-cursor="hover">JavaScript</span>
+                    <span class="skill-tag" data-cursor="hover">UI/UX Design</span>
+                    <span class="skill-tag" data-cursor="hover">Performance</span>
+                    <span class="skill-tag" data-cursor="hover">Vercel</span>
+                    <span class="skill-tag" data-cursor="hover">Canvas API</span>
+                    <span class="skill-tag" data-cursor="hover">Git</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proyectos -->
+    <section id="projects">
+        <h2 class="section-title reveal">Proyectos Destacados</h2>
+        <div class="projects-grid">
+            
+            <!-- Proyecto 1 -->
+            <div class="project-card reveal tilt" data-cursor="hover">
+                <div class="project-content">
+                    <div class="project-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </div>
+                    <h3 class="project-title">Deep Focus</h3>
+                    <p class="project-desc">Una herramienta de productividad basada en la técnica Pomodoro. Diseñada con un enfoque extremo en la interfaz, atajos de teclado y persistencia de datos local sin distracciones.</p>
+                    <a href="/projects/deepfocus" class="project-link" data-cursor="hover">Explorar herramienta <span>→</span></a>
+                </div>
+            </div>
+
+            <!-- Proyecto 2 -->
+            <div class="project-card reveal tilt" style="transition-delay: 0.1s;" data-cursor="hover">
+                <div class="project-content">
+                    <div class="project-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                    </div>
+                    <h3 class="project-title">Próximo Experimento</h3>
+                    <p class="project-desc">Actualmente diseñando la arquitectura para la próxima herramienta enfocada en la gestión de recursos y automatización de flujos de trabajo. Mantente atento.</p>
+                    <span class="project-link" style="color: var(--text-dim); cursor: not-allowed;">En desarrollo <span>⏳</span></span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contact">
+        <h2 class="section-title reveal" style="text-align: center;">Hablemos</h2>
+        <div class="contact-box reveal">
+            <p style="color: var(--text-dim); margin-bottom: 10px; font-size: 1.1rem;">¿Tienes una idea, un proyecto en mente o simplemente quieres saludar?</p>
+            <a href="mailto:pollitopelionchickengun@gmail.com" class="email-link" data-cursor="hover">pollitopelionchickengun@gmail.com</a>
+            <p class="privacy-note">🔒 <strong>Nota de privacidad:</strong> Este sitio no utiliza cookies de rastreo ni recopila datos personales. No hay analíticas ocultas. Tu visita es completamente anónima y segura.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; <span id="year"></span> MDCG Studio. Todos los derechos reservados.</p>
+        <p style="margin-top: 10px; font-size: 0.8rem; opacity: 0.5;">Diseñado y construido con código puro.</p>
+    </footer>
+
+    <script>
+        /* --- 1. Lógica del Cursor Personalizado --- */
+        const cursorDot = document.getElementById('cursorDot');
+        const cursorRing = document.getElementById('cursorRing');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        // Actualizar posición del ratón
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // El punto sigue instantáneamente
+            cursorDot.style.left = `${mouseX}px`;
+            cursorDot.style.top = `${mouseY}px`;
+        });
+
+        // Animación de inercia para el anillo
+        function animateCursor() {
+            // Interpolación lineal (Lerp) para suavizar el movimiento
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            
+            cursorRing.style.left = `${ringX}px`;
+            cursorRing.style.top = `${ringY}px`;
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Efecto Hover en elementos interactivos
+        const interactiveElements = document.querySelectorAll('[data-cursor="hover"], a, button');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorDot.classList.add('hovered');
+                cursorRing.classList.add('hovered');
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorDot.classList.remove('hovered');
+                cursorRing.classList.remove('hovered');
+            });
+        });
+
+        /* --- 2. Fondo de Partículas (Canvas API) --- */
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let particleCount = window.innerWidth < 768 ? 30 : 80; // Menos partículas en móvil
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particleCount = window.innerWidth < 768 ? 30 : 80;
+            initParticles();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.4)' : 'rgba(112, 0, 255, 0.4)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Rebote en los bordes
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+
+                // Interacción con el ratón (repulsión sutil)
+                let dx = mouseX - this.x;
+                let dy = mouseY - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < 150) {
+                    this.x -= dx * 0.02;
+                    this.y -= dy * 0.02;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Dibujar líneas de conexión
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.15 - distance/800})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        /* --- 3. Efecto Tilt 3D en las Tarjetas de Proyectos --- */
+        const tiltCards = document.querySelectorAll('.tilt');
+
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                // Variables CSS para la luz interna
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+
+                // Cálculo de rotación
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max 10 grados
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+        });
+
+        /* --- 4. Botones Magnéticos --- */
+        const magneticBtns = document.querySelectorAll('.magnetic');
+
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = `translate(0px, 0px)`;
+            });
+        });
+
+        /* --- 5. Navegación y Animaciones de Scroll --- */
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        function toggleMenu() {
+            menuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            menuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+        }
+
+        // Navbar Scrolled
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Intersection Observer
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px"
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+    </script>
+</body>
+</html>
