@@ -34,7 +34,7 @@
             line-height: 1.6;
         }
 
-        /* --- 1. BARRA DE PROGRESO (Brújula de Scroll) --- */
+        /* --- 1. BARRA DE PROGRESO --- */
         #scroll-progress {
             position: fixed; top: 0; left: 0; height: 3px; width: 0%;
             background: rgba(255, 255, 255, 0.8); z-index: 10001;
@@ -105,7 +105,7 @@
         .nav-links a:hover::after { width: 100%; }
         .menu-toggle { display: none; }
 
-        /* --- SECCIONES Y ANIMACIONES --- */
+        /* --- SECCIONES --- */
         section {
             min-height: 100vh; padding: 150px 20px 80px;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -139,10 +139,8 @@
             z-index: 100; overflow: hidden; will-change: transform;
         }
         .btn:active { transform: scale(0.98); }
-        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.3); transform: scale(0); animation: ripple-anim 0.6s linear; pointer-events: none; }
-        @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
 
-        /* --- SOBRE MÍ (Texto limpio sin edad ni alias) --- */
+        /* --- SOBRE MÍ --- */
         #about { align-items: flex-start; }
         .section-title { font-family: var(--font-heading); font-size: clamp(2rem, 4vw, 2.5rem); margin-bottom: 50px; font-weight: 700; }
         .about-content { display: grid; grid-template-columns: 80px 1fr; gap: 40px; width: 100%; align-items: start; }
@@ -159,11 +157,9 @@
         .about-text p { color: var(--text-muted); margin-bottom: 15px; font-size: 1.05rem; font-weight: 300; }
         .about-text strong { color: var(--text-main); font-weight: 500; }
 
-        /* --- 2. NUEVA SECCIÓN: BENTO GRID ESPECIALIDADES --- */
+        /* --- ESPECIALIDADES --- */
         #specialties { align-items: flex-start; }
-        .bento-grid {
-            display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%;
-        }
+        .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; }
         .bento-card {
             background: rgba(20,20,20,0.6); border: 1px solid var(--glass-border);
             border-radius: 24px; padding: 30px; backdrop-filter: blur(20px);
@@ -179,12 +175,11 @@
         }
         .bento-card:hover { border-color: rgba(255,255,255,0.4); transform: translateY(-5px); }
         .bento-card.large { grid-column: span 2; }
-        
         .bento-icon { width: 45px; height: 45px; border-radius: 12px; background: rgba(255,255,255,0.05); display: flex; justify-content: center; align-items: center; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
         .bento-title { font-family: var(--font-heading); font-size: 1.3rem; font-weight: 600; margin-bottom: 10px; }
         .bento-desc { color: var(--text-muted); font-size: 0.9rem; font-weight: 300; }
 
-        /* --- PROYECTOS / SERVICIOS --- */
+        /* --- PROYECTOS --- */
         #services { align-items: flex-start; }
         .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; width: 100%; perspective: 1000px; }
         .project-card {
@@ -249,23 +244,6 @@
         .social-links a:hover { color: white; transform: translateY(-3px); background: rgba(255,255,255,0.1); }
         .copyright { font-size: 0.85rem; color: var(--text-muted); }
 
-        /* --- 3. REPRODUCTOR DE MÚSICA AMBIENTAL --- */
-        .music-player {
-            position: fixed; bottom: 20px; left: 20px; z-index: 999;
-            background: rgba(20,20,20,0.7); border: 1px solid var(--glass-border);
-            backdrop-filter: blur(15px); padding: 10px 20px; border-radius: 50px;
-            display: flex; align-items: center; gap: 12px; cursor: pointer;
-            transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-        }
-        .music-player:hover { background: rgba(30,30,30,0.9); transform: translateY(-2px); }
-        .music-icon {
-            width: 30px; height: 30px; border-radius: 50%; background: white; color: black;
-            display: flex; justify-content: center; align-items: center; font-size: 14px;
-        }
-        .music-player.playing .music-icon { animation: spin 3s linear infinite; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        .music-text { font-family: var(--font-heading); font-size: 13px; font-weight: 600; }
-
         /* --- ANIMACIONES KEYFRAMES --- */
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeInDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
@@ -293,9 +271,78 @@
             .contact-box { padding: 30px 20px; }
             .blob-1 { animation-duration: 15s; }
             .blob-2 { animation-duration: 18s; }
-            
-            .music-player { bottom: 20px; left: 50%; transform: translateX(-50%); }
+
+            /* Ajustes del Agente para móvil */
+            #ai-widget-window { width: calc(100vw - 40px); right: 20px; bottom: 90px; height: 60vh; }
+            #ai-widget-btn { bottom: 20px; right: 20px; width: 50px; height: 50px; }
         }
+
+        /* ========================================== */
+        /* ESTILOS DEL AGENTE DE IA (Liquid Glass)     */
+        /* ========================================== */
+        #ai-widget-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(20px);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2); 
+            z-index: 9999; transition: transform 0.3s, border-color 0.3s;
+            border: 1px solid var(--glass-border);
+        }
+        #ai-widget-btn:hover { transform: scale(1.1); border-color: rgba(255,255,255,0.4); }
+        #ai-widget-btn svg { width: 28px; height: 28px; fill: white; }
+
+        #ai-widget-window {
+            position: fixed; bottom: 100px; right: 30px; width: 350px; height: 500px;
+            background: rgba(15, 15, 20, 0.85); backdrop-filter: blur(30px);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 28px; /* Bordes más suaves */
+            display: none; flex-direction: column; z-index: 9999;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2); 
+            overflow: hidden; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #ai-widget-window.open { display: flex; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .ai-header {
+            padding: 18px 24px; background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--glass-border);
+            display: flex; justify-content: space-between; align-items: center; color: white;
+        }
+        .ai-header h3 { margin: 0; font-size: 15px; font-family: var(--font-heading); display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        .ai-status-dot { width: 8px; height: 8px; background: #00f0ff; border-radius: 50%; box-shadow: 0 0 10px #00f0ff; }
+        .ai-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; transition: color 0.2s; }
+        .ai-close:hover { color: white; }
+
+        .ai-messages {
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; /* Más espacio */
+        }
+        .ai-messages::-webkit-scrollbar { width: 4px; }
+        .ai-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        .ai-msg { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-family: var(--font-body); font-size: 14px; line-height: 1.5; animation: fadeIn 0.3s ease; }
+        .ai-msg.user { align-self: flex-end; background: var(--text-main); color: var(--bg-base); border-bottom-right-radius: 4px; font-weight: 500; }
+        .ai-msg.bot { align-self: flex-start; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: var(--text-main); border-bottom-left-radius: 4px; }
+
+        .ai-typing { display: flex; gap: 4px; padding: 4px 0; }
+        .ai-typing span { width: 5px; height: 5px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .ai-typing span:nth-child(1) { animation-delay: -0.32s; }
+        .ai-typing span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        .ai-input-area {
+            padding: 16px 20px; border-top: 1px solid var(--glass-border); display: flex; gap: 10px; background: rgba(0,0,0,0.3);
+        }
+        .ai-input-area input {
+            flex: 1; padding: 12px 18px; border-radius: 20px; border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.03); color: white; outline: none; font-family: var(--font-body); font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .ai-input-area input:focus { border-color: rgba(255,255,255,0.4); }
+        .ai-send-btn {
+            background: white; border: none; border-radius: 50%; width: 42px; height: 42px;
+            cursor: pointer; color: black; font-weight: bold; display: flex; justify-content: center; align-items: center;
+            transition: transform 0.2s;
+        }
+        .ai-send-btn:hover { transform: scale(1.05); }
+        .ai-send-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -304,7 +351,6 @@
         <div class="loader-glass">MDCG</div>
     </div>
 
-    <!-- 1. BARRA DE PROGRESO -->
     <div id="scroll-progress"></div>
 
     <div class="bg-animated">
@@ -316,17 +362,6 @@
 
     <div class="cursor-dot" id="cursorDot"></div>
     <div class="cursor-ring" id="cursorRing"></div>
-
-    <!-- 3. REPRODUCTOR DE MÚSICA (Función extra) -->
-    <div class="music-player" id="musicPlayer" onclick="toggleMusic()">
-        <div class="music-icon">▶</div>
-        <div class="music-text">Música Ambiental</div>
-    </div>
-
-    <!-- Audio oculto (URL de una pista libre de derechos) -->
-    <audio id="bgAudio" loop>
-        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
-    </audio>
 
     <nav id="navbar">
         <a href="#" class="logo" id="dynamicLogo">MDCG<span>.</span></a>
@@ -363,7 +398,6 @@
         </div>
     </section>
 
-    <!-- 2. NUEVA SECCIÓN: ESPECIALIDADES (Bento Grid) -->
     <section id="specialties">
         <h2 class="section-title reveal">Especialidades</h2>
         <div class="bento-grid reveal">
@@ -452,25 +486,48 @@
         <p class="copyright">&copy; <span id="year"></span> MDCG Studio. Todos los derechos reservados.</p>
     </footer>
 
+    <!-- ========================================== -->
+    <!-- AGENTE DE IA (WIDGET FLOTANTE)             -->
+    <!-- ========================================== -->
+    <button id="ai-widget-btn" onclick="toggleAIChat()" title="Pregúntame algo">
+        <svg viewBox="0 0 24 24">
+            <!-- Icono de burbuja de chat con destellos (Sparkles) -->
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 10h-2v2h-2v-2H9V9h4V7h2v2h2v3z"/>
+            <path d="M0 0h24v24H0z" fill="none"/>
+        </svg>
+    </button>
+
+    <div id="ai-widget-window">
+        <div class="ai-header">
+            <h3><span class="ai-status-dot"></span> Asistente MDCG</h3>
+            <button class="ai-close" onclick="toggleAIChat()">✕</button>
+        </div>
+        <div class="ai-messages" id="ai-messages">
+            <div class="ai-msg bot">¡Hola! Soy el asistente virtual de MDCG. Pregúntame sobre sus proyectos, habilidades o cómo contactarlo.</div>
+        </div>
+        <div class="ai-input-area">
+            <input type="text" id="ai-input" placeholder="Escribe tu pregunta..." onkeypress="if(event.key==='Enter') sendAIMessage()">
+            <button class="ai-send-btn" id="ai-send-btn" onclick="sendAIMessage()">➤</button>
+        </div>
+    </div>
+
     <script>
-        /* --- 0. Lógica del Preloader --- */
+        /* --- Lógica del Preloader --- */
         window.addEventListener('load', () => {
             setTimeout(() => { document.getElementById('preloader').classList.add('hidden'); }, 800);
         });
 
-        /* --- 1. Brújula de Scroll y Logo Dinámico --- */
+        /* --- Brújula de Scroll y Logo Dinámico --- */
         const progressBar = document.getElementById('scroll-progress');
         const dynamicLogo = document.getElementById('dynamicLogo');
         const sections = document.querySelectorAll('section');
 
         window.addEventListener('scroll', () => {
-            // Barra de progreso
             const scrollTop = window.scrollY;
             const docHeight = document.body.scrollHeight - window.innerHeight;
             const scrollPercent = (scrollTop / docHeight) * 100;
             progressBar.style.width = `${scrollPercent}%`;
 
-            // Logo dinámico
             let currentSection = "";
             sections.forEach(section => {
                 const sectionTop = section.offsetTop;
@@ -479,7 +536,6 @@
                 }
             });
 
-            // Actualizar texto del logo
             if(currentSection === 'home') dynamicLogo.innerHTML = `MDCG<span>.</span>`;
             else if(currentSection === 'about') dynamicLogo.innerHTML = `MDCG<span> / Sobre mí</span>`;
             else if(currentSection === 'specialties') dynamicLogo.innerHTML = `MDCG<span> / Especialidades</span>`;
@@ -487,7 +543,7 @@
             else if(currentSection === 'contact') dynamicLogo.innerHTML = `MDCG<span> / Contacto</span>`;
         });
 
-        /* --- 2. Cursor Personalizado --- */
+        /* --- Cursor Personalizado --- */
         const cursorDot = document.getElementById('cursorDot');
         const cursorRing = document.getElementById('cursorRing');
         let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
@@ -510,7 +566,7 @@
             el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
         });
 
-        /* --- 3. Navbar y Menú Móvil --- */
+        /* --- Navbar y Menú Móvil --- */
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) navbar.classList.add('scrolled');
@@ -527,7 +583,7 @@
             document.getElementById('navLinks').classList.remove('active');
         }
 
-        /* --- 4. Scroll Reveal --- */
+        /* --- Scroll Reveal --- */
         const revealObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -538,7 +594,7 @@
         }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
         document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-        /* --- 5. Typewriter Effect --- */
+        /* --- Typewriter Effect --- */
         const typewriterElement = document.getElementById('typewriter-text');
         const textToType = "Diseño y desarrollo web. Explorando la intersección entre el código, el diseño y la productividad.";
         let typeIndex = 0;
@@ -551,7 +607,7 @@
         }
         setTimeout(typeWriter, 1500);
 
-        /* --- 6. Botones Magnéticos y Ripple --- */
+        /* --- Botones Magnéticos y Ripple --- */
         document.querySelectorAll('.magnetic').forEach(btn => {
             btn.addEventListener('mousemove', (e) => {
                 const rect = btn.getBoundingClientRect();
@@ -573,7 +629,7 @@
             });
         });
 
-        /* --- 7. Tilt 3D --- */
+        /* --- Tilt 3D --- */
         document.querySelectorAll('.tilt-card').forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
@@ -592,28 +648,7 @@
             });
         });
 
-        /* --- 8. Reproductor de Música Ambiental --- */
-        const bgAudio = document.getElementById('bgAudio');
-        const musicPlayer = document.getElementById('musicPlayer');
-        let isPlaying = false;
-
-        function toggleMusic() {
-            if (isPlaying) {
-                bgAudio.pause();
-                musicPlayer.classList.remove('playing');
-                musicPlayer.querySelector('.music-icon').textContent = '▶';
-                musicPlayer.querySelector('.music-text').textContent = 'Música Ambiental';
-            } else {
-                bgAudio.volume = 0.3; // Volumen suave
-                bgAudio.play();
-                musicPlayer.classList.add('playing');
-                musicPlayer.querySelector('.music-icon').textContent = '❚❚';
-                musicPlayer.querySelector('.music-text').textContent = 'Reproduciendo...';
-            }
-            isPlaying = !isPlaying;
-        }
-
-        /* --- 9. WebGL Engine --- */
+        /* --- WebGL Engine --- */
         const canvas = document.getElementById('glass-canvas');
         const gl = canvas.getContext('webgl');
         if (gl) {
@@ -692,6 +727,56 @@
                 requestAnimationFrame(render);
             }
             render();
+        }
+
+        /* --- LÓGICA DEL AGENTE DE IA --- */
+        function toggleAIChat() {
+            document.getElementById('ai-widget-window').classList.toggle('open');
+        }
+
+        async function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const messages = document.getElementById('ai-messages');
+            
+            // Añadir mensaje del usuario
+            messages.innerHTML += `<div class="ai-msg user">${text}</div>`;
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+
+            // Mostrar "escribiendo..."
+            const typingId = 'typing-' + Date.now();
+            messages.innerHTML += `<div class="ai-msg bot" id="${typingId}"><div class="ai-typing"><span></span><span></span><span></span></div></div>`;
+            messages.scrollTop = messages.scrollHeight;
+
+            input.disabled = true;
+            sendBtn.disabled = true;
+
+            // EL "SYSTEM PROMPT" (Personalidad del agente)
+            const agentContext = "Eres el asistente virtual de MDCG. Responde siempre en español de forma breve y amable. MDCG es un desarrollador web experto en Frontend, UI/UX y WebGL. Sus proyectos incluyen 'Deep Focus' (una herramienta Pomodoro). Su correo es pollitopelionchickengun@gmail.com. Si te preguntan algo fuera de estos temas, di que solo puedes hablar sobre el portafolio de MDCG.";
+            
+            try {
+                // Usamos Pollinations API (GET) que evita bloqueos de iframe en móviles
+                const prompt = encodeURIComponent(agentContext + " Pregunta del usuario: " + text);
+                const response = await fetch(`https://text.pollinations.ai/${prompt}?model=openai`);
+                
+                if (!response.ok) throw new Error("Error");
+                const aiText = await response.text();
+
+                document.getElementById(typingId).remove();
+                messages.innerHTML += `<div class="ai-msg bot">${aiText}</div>`;
+                messages.scrollTop = messages.scrollHeight;
+
+            } catch (error) {
+                document.getElementById(typingId).innerHTML = "⚠️ Error de conexión. (Vista previa bloqueada). Intenta de nuevo.";
+            } finally {
+                input.disabled = false;
+                sendBtn.disabled = false;
+                input.focus();
+            }
         }
     </script>
 </body>
